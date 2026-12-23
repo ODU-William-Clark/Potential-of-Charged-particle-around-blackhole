@@ -1,0 +1,86 @@
+M = q = 1, polar angles in radians unless degrees are specified.
+
+Schwarzschild. Crossing the sphere at cos(theta)=1/3, b=4
+  3.9999   0.225002924978
+  4.0000   0.225000000000
+  4.0001   0.224997074978
+  V on 1202 points of the V=9/40 contour               1.1102e-16    limit 1e-13
+  exact crossing (x,z) = (8 sqrt(2)/3, 4/3)            4.4409e-16    limit 2e-14
+  analytic radial derivative at crossing, -117/4000    3.3851e-13    limit 1e-11
+  21 contour levels, b=2.01 (relative error)           3.1086e-13    limit 5e-11
+  21 contour levels, b=2.5 (relative error)            6.4393e-15    limit 5e-11
+  21 contour levels, b=4 (relative error)              2.9976e-15    limit 5e-11
+  21 contour levels, b=8 (relative error)              1.9984e-15    limit 5e-11
+  21 contour levels, b=100 (relative error)            1.3323e-15    limit 5e-11
+  h=0.001   max |Vi-Vo|=3.284e-09    max |slope_i-slope_o|=9.019e-08
+  h=0.0001   max |Vi-Vo|=3.284e-12    max |slope_i-slope_o|=8.216e-11
+  h=1e-05   max |Vi-Vo|=3.775e-15    max |slope_i-slope_o|=1.221e-10
+  extrapolated potential difference                    3.7748e-15    limit 2e-12
+  extrapolated slope difference                        1.2212e-10    limit 1e-08
+
+Flux / q through coordinate spheres, a=0, b=4
+  r/M =  2.5    Q/q = -0.0000000000001
+  Gauss error                                          1.0274e-13    limit 2e-10
+  r/M =  3.0    Q/q = -0.0000000000004
+  Gauss error                                          3.5075e-13    limit 2e-10
+  r/M =  5.0    Q/q =  0.9999999999995
+  Gauss error                                          5.0138e-13    limit 2e-10
+  r/M =  8.0    Q/q =  1.0000000000008
+  Gauss error                                          7.6761e-13    limit 2e-10
+
+Flux / q through coordinate spheres, a=0.8, b=4
+  r/M =  2.5    Q/q = -0.0000000000000
+  Gauss error                                          2.1996e-14    limit 2e-10
+  r/M =  3.0    Q/q = -0.0000000000000
+  Gauss error                                          1.4211e-14    limit 2e-10
+  r/M =  5.0    Q/q =  0.9999999999999
+  Gauss error                                          1.0036e-13    limit 2e-10
+  r/M =  8.0    Q/q =  1.0000000000001
+  Gauss error                                          1.3989e-13    limit 2e-10
+
+Max errors in limits, field equations and Legendre reconstruction
+  Schwarzschild, independent Copson-Linet expression   1.8261e-12    limit 2e-10
+  Schwarzschild vs a=0 Kerr field                      1.1102e-16    limit 3e-14
+  Schwarzschild horizon, V=q/b                         5.5511e-17    limit 3e-15
+  south axis V=q/(r+b-2M)                              2.7756e-17    limit 3e-15
+  Schwarzschild flat-space limit at fixed distances    5.0004e-13    limit 4e-12
+  Schwarzschild, magnetic potential                    0.0000e+00    limit 1e-15
+  scaled on-axis pole strength (approach both sides)   4.2887e-09    limit 2e-08
+  scale covariance, M and a,b,r scaled by 7, q=-3      1.3878e-16    limit 3e-14
+  horizon generator V - Omega_H A_phi                  8.3267e-17    limit 1e-14
+  A_phi on both halves of the axis                     0.0000e+00    limit 1e-14
+  far field r V/q - 1 (r=10^8)                         2.1176e-08    limit 5e-08
+  Kerr-Newman limit b = r_+ + 10^-9                    8.8263e-11    limit 1e-09
+  vacuum divergence, t component (finite differences)  1.2377e-08    limit 1e-06
+  vacuum divergence, phi component (finite differences) 6.5254e-10    limit 1e-06
+  c'_l jump plus 2l+1, l=0,...,128                     9.0949e-13    limit 1e-10
+  c_l inner-outer at the source radius                 0.0000e+00    limit 1e-14
+  d_l inner-outer at the source radius                 4.9960e-16    limit 1e-12
+  Cohen et al. (28) vs 1977 eq. (2.5), r=2.5 and 6     6.2942e-16    limit 2e-13
+  raw series vs exact V at r=2.5 and 6, L=112          1.6653e-16    limit 5e-13
+  accelerated V at r=3.97,4,4.03, L=64, 15-180 deg     5.2736e-16    limit 2e-12
+
+Largest absolute errors on b=4, a=0, theta=15,...,180 degrees
+  L=  8    raw 3.20002e-01   local 1.20502e-07   fit 2.19111e-09
+  L= 16    raw 1.85586e-01   local 8.66305e-09   fit 1.40520e-11
+  L= 32    raw 1.82626e-01   local 6.79538e-10   fit 4.41869e-14
+  L= 64    raw 1.19258e-01   local 3.49927e-11   fit 5.27356e-16
+  L=128    raw 9.34253e-02   local 1.81555e-12   fit 4.16334e-16
+
+Forward recurrence for Q_l at x=3 (deliberately unstable)
+  l= 4   forward  1.224799e-04   integral 1.224799e-04   relative error 8.081e-11
+  l= 6   forward  3.026674e-06   integral 3.026674e-06   relative error 9.157e-08
+  l= 8   forward  7.827394e-08   integral 7.828213e-08   relative error 1.047e-04
+  l=10   forward  1.829778e-09   integral 2.079455e-09   relative error 1.201e-01
+  l=12   forward -7.701482e-09   integral 5.621537e-11   relative error 1.380e+02
+  l=16   forward -7.771859e-06   integral 4.250797e-14   relative error 1.828e+08
+
+Forward recurrence for Q_l at x=5 (deliberately unstable)
+  l= 4   forward  8.590164e-06   integral 8.590164e-06   relative error 7.363e-09
+  l= 6   forward  7.357837e-08   integral 7.357326e-08   relative error 6.948e-05
+  l= 8   forward  1.095585e-09   integral 6.595965e-10   relative error 6.610e-01
+  l=10   forward  3.833482e-08   integral 6.073619e-12   relative error 6.311e+03
+  l=12   forward  3.435565e-06   integral 5.691768e-14   relative error 6.036e+07
+  l=16   forward  2.864148e-02   integral 5.172132e-18   relative error 5.538e+15
+
+All numerical checks passed.

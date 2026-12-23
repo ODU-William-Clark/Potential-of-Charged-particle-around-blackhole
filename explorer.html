@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <title>Schwarzschild equipotentials</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #fff;
+      --foreground: #0e2941;
+      --border: #a3bace;
+      --viz-series-1: #008a79;
+      --viz-series-2: #db5200;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root {
+        --background: #0a1623;
+        --foreground: #e5f0fa;
+        --border: #466177;
+        --viz-series-1: #39ddbb;
+        --viz-series-2: #ff9858;
+      }
+    }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font: 16px/1.5 system-ui, sans-serif;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: clamp(12px, 4vw, 32px);
+    }
+    h1 { margin: 0; font-size: clamp(1.17rem, 4vw, 1.75rem); line-height: 1.25; }
+    .viz-controls { display: grid; gap: 8px 32px; grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr)); }
+    .form-label { display: grid; gap: 2px; }
+    .form-range { width: 100%; height: 28px; margin: 0; accent-color: var(--sc-line); }
+    #sc-b { accent-color: var(--sc-circle); }
+    @media (pointer:coarse) { .form-range { height: 44px; } }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .text-small, p { font-size: .9rem; }
+    p { margin: .6rem 0; }
+    #sc-charge-plot{display:grid;gap:12px;--sc-line:color-mix(in srgb,var(--viz-series-1) 65%,var(--foreground));--sc-circle:color-mix(in srgb,var(--viz-series-2) 87%,var(--foreground));--sc-hole:color-mix(in srgb,var(--foreground) 94%,var(--background))}
+    #sc-charge-plot .sc-legend{display:flex;flex-wrap:wrap;align-items:center;gap:5px 18px}
+    #sc-charge-plot .sc-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    #sc-charge-plot .sc-mark{display:inline-block;width:23px;height:0;border-top:3px solid var(--sc-line)}
+    #sc-charge-plot .sc-bound{border-top:2px dashed var(--sc-circle)}
+    #sc-charge-plot .sc-q{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sc-circle)}
+    #sc-charge-plot .sc-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+    #sc-charge-plot .sc-graph{display:block;width:100%;color:var(--foreground)}
+    #sc-charge-plot .sc-frame{fill:color-mix(in srgb,var(--viz-series-1) 3%,var(--background));stroke:var(--border)}
+    #sc-charge-plot .sc-axes{font-family:inherit;font-size:12px;fill:var(--foreground)}
+    #sc-charge-plot .sc-axis{stroke:color-mix(in srgb,var(--foreground) 48%,var(--background));stroke-width:1}
+    #sc-charge-plot .sc-other{fill:none;stroke:var(--sc-line);opacity:.57;stroke-width:1.13}
+    #sc-charge-plot .sc-main{fill:none;stroke:var(--sc-line);stroke-width:3.1;stroke-linejoin:round}
+    #sc-charge-plot .sc-source{fill:none;stroke:var(--sc-circle);stroke-width:2;stroke-dasharray:6 5}
+    #sc-charge-plot .sc-cross{fill:var(--background);stroke:var(--sc-line);stroke-width:2.5}
+    #sc-charge-plot .sc-spot{fill:var(--sc-circle);stroke:var(--background);stroke-width:1.8}
+    #sc-charge-plot .sc-hole{fill:var(--sc-hole)}
+    #sc-charge-plot .sc-hlabel{fill:var(--background);font-size:12px;text-anchor:middle}
+    #sc-charge-plot .sc-v{color:var(--sc-line);font-weight:500}
+  </style>
+</head>
+<body>
+<main>
+<div id="sc-charge-plot">
+  <h1>Schwarzschild equipotentials</h1>
+  <div class="viz-controls">
+    <label class="form-label"><span class="sc-row"><span>Charge radius <i>b</i>/M</span><span class="tabular-nums" id="sc-bval">4.00</span></span>
+      <input id="sc-b" class="form-range" type="range" min="2.05" max="8" value="4" step="0.05" aria-label="Charge radius in mass units">
+    </label>
+    <label class="form-label"><span class="sc-row"><span>Crossing angle θ</span><span class="tabular-nums" id="sc-theta">70.53°</span></span>
+      <input id="sc-mu" class="form-range" type="range" min="-294" max="291" value="-100" step="1" aria-label="Angle where the contour crosses the source radius">
+    </label>
+  </div>
+  <div class="sc-legend text-small">
+    <span class="sc-item sc-v"><span class="sc-mark"></span><span class="tabular-nums" id="sc-level" aria-live="polite">MV/q = 0.22500</span></span>
+    <span class="sc-item"><span class="sc-mark sc-bound"></span>r = b</span>
+    <span class="sc-item"><span class="sc-q"></span>Charge q</span>
+  </div>
+  <svg class="sc-graph" role="img" aria-label="Electric equipotentials on a meridional section"></svg>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("sc-charge-plot");
+  const chart = root.querySelector("svg");
+  const bInput = root.querySelector("#sc-b"), angleInput = root.querySelector("#sc-mu");
+  const fmt = x => x.toFixed(2);
+  function render() {
+    const b = bInput.valueAsNumber, mu = -angleInput.valueAsNumber / 300;
+    const angle = Math.acos(mu) * 180 / Math.PI;
+    const g = 1-mu, delta = b*(b-2);
+    const level = (1 + (delta+g)/Math.sqrt(g*(2*delta+g)))/(b*b);
+    root.querySelector("#sc-bval").textContent = fmt(b);
+    root.querySelector("#sc-theta").textContent = fmt(angle)+"°";
+    root.querySelector("#sc-level").textContent = "MV/q = "+level.toFixed(5);
+    angleInput.setAttribute("aria-valuetext", fmt(angle)+" degrees");
+    bInput.setAttribute("aria-valuetext", fmt(b)+" times M");
+    const w = Math.floor(chart.getBoundingClientRect().width);
+    if (w < 100) return;
+    const h = Math.max(310, Math.min(502, Math.round(w*.93)));
+    chart.setAttribute("height",h);
+    const left=36, right=w-11, bottom=h-40, top=5, cx=(left+right)/2;
+    const rEnd = v => (b+1/v+Math.sqrt((b-1/v)**2+4*(b-2)/v))/2;
+    const zTop = Math.max(1.42*b,1.075*rEnd(level));
+    const scale = Math.min((right-left)/(2.72*b),(bottom-top)/(zTop+1.28*b));
+    const cy = (top+bottom+scale*(zTop-1.28*b))/2;
+    const X = x => cx+x*scale, Z = z => cy-z*scale;
+    const coord = (x,z) => fmt(X(x))+","+fmt(Z(z));
+    const circle = (x,z,r,c) => '<circle class="'+c+'" cx="'+fmt(X(x))+'" cy="'+fmt(Z(z))+'" r="'+fmt(r)+'"/>';
+    function curve(v,role) {
+      const r0 = v < 1/b ? 1/v-b+2 : b-(b-2)/(b*v);
+      const r1 = rEnd(v);
+      const rightSide=[], leftSide=[];
+      const values=[];
+      for (let j=0; j<=312; j++) values.push(r0+(r1-r0)*Math.sin(Math.PI*j/624)**2);
+      if (b>r0 && b<r1) values.push(b);
+      values.sort((u,v)=>u-v);
+      for (let j=0;j<values.length;j++) {
+        let r=values[j], u;
+        if (Math.abs(v*b-1)<1e-10) u=(r-1)/(b-1+Math.sqrt(delta));
+        else if (!j) u=v<1/b?-1:1;
+        else if (j===values.length-1) u=1;
+        else {
+          const W=b*r*v-1;
+          const N=W*Math.sqrt(r*(r-2)*delta/((W-1)*(W+1)));
+          u=Math.min(1,Math.max(-1,(r-1)*(b-1)-N));
+        }
+        const x=r*Math.sqrt(Math.max(0,1-u*u));
+        rightSide.push(coord(x,r*u));
+        leftSide.push(coord(-x,r*u));
+      }
+      return '<path class="'+role+'" d="M'+rightSide.join("L")+"L"+leftSide.reverse().join("L")+'"/>';
+    }
+    let html='<defs><clipPath id="sc-area"><rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'"/></clipPath></defs>';
+    html+='<rect class="sc-frame" x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'"/>';
+    html+='<g clip-path="url(#sc-area)">';
+    const levels = w<430 ? [.33,.42,.52,.62,.70,.80,.935,1.08,1.3,1.6,2.2,3.4] : [.30,.36,.43,.51,.59,.66,.73,.80,.86,.94,.98,1.06,1.16,1.3,1.50,1.84,2.3,3.1,4.6];
+    for (const n of levels) {
+      if (Math.abs(n-b*level)>.038*Math.max(1,n)) html+=curve(n/b,"sc-other");
+    }
+    html+=circle(0,0,b*scale,"sc-source");
+    html+=curve(level,"sc-main");
+    html+=circle(0,0,2*scale,"sc-hole");
+    if (2*scale>36) html+='<text class="sc-hlabel" x="'+cx+'" y="'+(cy-3)+'">Horizon</text><text class="sc-hlabel" x="'+cx+'" y="'+(cy+13)+'">r = 2M</text>';
+    else if(2*scale>14) html+='<text class="sc-hlabel" x="'+cx+'" y="'+(cy+4)+'">2M</text>';
+    const x0=b*Math.sqrt(1-mu*mu), z0=b*mu;
+    html+=circle(-x0,z0,4.1,"sc-cross")+circle(x0,z0,4.1,"sc-cross");
+    html+=circle(0,b,6.3,"sc-spot")+'</g>';
+    html+='<g class="sc-axes">';
+    const step=[.5,1,2,3,4,5,6,8].find(d=>d*scale>=(w<430?45:54))||10;
+    for(let i=-20;i<=20;i++){
+      const x=X(i*step), y=Z(i*step);
+      const txt=String(i*step).replace("-","−");
+      if(x>left+8 && x<right-10) html+='<path class="sc-axis" d="M'+x+','+bottom+'v4"/><text x="'+x+'" y="'+(bottom+17)+'" text-anchor="middle">'+txt+'</text>';
+      if(y>top+13 && y<bottom-5) html+='<path class="sc-axis" d="M'+left+','+y+'h-4"/><text x="'+(left-8)+'" y="'+(y+4)+'" text-anchor="end">'+txt+'</text>';
+    }
+    html+='<text x="'+cx+'" y="'+(h-3)+'" text-anchor="middle">x/M</text><text x="2" y="13">z/M</text></g>';
+    chart.innerHTML=html;
+    chart.setAttribute("aria-label","The horizon is at 2 M. Charge at "+fmt(b)+" M. Highlighted potential "+level.toFixed(5)+" crosses r=b at "+fmt(angle)+" degrees, at x/M plus or minus "+fmt(x0)+" and z/M "+fmt(z0)+".");
+  }
+  let pending;
+  for (const control of [bInput, angleInput]) {
+    control.addEventListener("input", () => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(render);
+    });
+  }
+  render();
+  new ResizeObserver(render).observe(chart);
+})();
+</script>
+<noscript>Enable JavaScript in your browser to draw the contours.</noscript>
+<p>Move the charge along the vertical axis and choose where the highlighted contour
+crosses the dashed circle. The two open markers show the same potential on either
+side of the axis. The only singularity outside the horizon is the charge itself.</p>
+<p>Distances are in units of the black hole mass <i>M</i>, with <i>G</i> = <i>c</i> = 1.
+The horizon radius is 2<i>M</i>. The potential tends to zero at infinity.</p>
+</main>
+</body>
+</html>
